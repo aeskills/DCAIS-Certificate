@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description"
-    content="DCAIS Certificate Portal for Students (Grades 6–9) — Complete Activity 1 (Comic Strip) and Activity 2 (One Year, One Word) on Adobe Express, submit your assessment form in English or Hindi, and generate your personalised certificate." />
+    content="DCAIS Certificate Portal for Students (Grades 6–9) — Complete Activity 1 (Comic Strip) and Activity 2 (One Year, One Word) on Adobe Express, submit your assessment form in English or Hindi by 15th January 2027, and receive your certificate in January 2027." />
   <meta name="theme-color" content="#e60023" />
   <title>Earn DCAIS Certificate &mdash; Activities &amp; Assessment Portal</title>
   <link rel="icon" type="image/svg+xml"
@@ -15,8 +15,10 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@1,700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" />
   <link rel="stylesheet" href="css/style.css" />
+  <!-- [PAUSED: Portal Certificate Generation Export Libraries — uncomment to resume]
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  -->
   <script defer src="js/script.js"></script>
 </head>
 
@@ -59,12 +61,12 @@
         </h1>
         <p class="portal-hero-desc">
           Welcome to Digital Creativity and AI Skills (DCAIS)! Complete Activity 1 and Activity 2 on Adobe Express,
-          paste both shareable links, answer the assessment questions below, and submit to generate &amp; download your certificate.
+          paste both shareable links, answer the assessment questions, and fill &amp; submit the form below &mdash; you will receive your certificate in January 2027.
         </p>
         <div class="portal-hero-pill-wrap">
           <span class="portal-hero-pill">
             <span class="hero-pill-dot" aria-hidden="true"></span>
-            <span>DCAIS Activities &amp; Assessment &bull; Classes 6&ndash;9 &bull; Deadline: 31st December</span>
+            <span>DCAIS Activities &amp; Assessment &bull; Classes 6&ndash;9 &bull; Deadline: 15th January 2027</span>
           </span>
         </div>
       </header>
@@ -110,7 +112,7 @@
               </li>
               <li class="guide-point-item">
                 <span class="guide-step-num" aria-hidden="true">4</span>
-                <p><strong>Submit &amp; Download Certificate</strong> &mdash; Click <strong>Submit &amp; Get Certificate</strong> to submit your work to the official DCAIS assessment form and immediately generate &amp; download your personalised certificate.</p>
+                <p><strong>Submit the Form</strong> &mdash; Click <strong>Submit Form</strong> below to record your work in the official DCAIS assessment form. You will get your certificate in <strong>January 2027</strong>.</p>
               </li>
             </ol>
           </div>
@@ -223,7 +225,7 @@
               <input type="checkbox" id="note-ack" name="note" required aria-required="true" aria-describedby="note-error" />
               <span>
                 <strong id="note-prefix">Note:</strong>
-                <span id="note-text">All certificates of students will be sent to school representative by Jan 2027. Students can attempt these activities till Dec 31 2026.</span>
+                <span id="note-text">All certificates of students will be sent to school representative by Jan 2027. Students can attempt these activities till 15th January 2027.</span>
                 <span class="req" aria-hidden="true">*</span>
               </span>
             </label>
@@ -539,17 +541,30 @@
         <div id="mcq-questions-list" class="mcq-questions-list"></div>
       </section>
 
-      <!-- Card 5: Final Highlighted Submit & Get Certificate CTA Card -->
+      <!-- Card 5: Final Highlighted Submit Form CTA Card -->
       <section class="card dc-card dc-card--accent-top get-cert-cta-card" aria-labelledby="get-cert-heading">
         <div class="get-cert-cta-inner">
           <div class="get-cert-copy">
-            <h2 id="get-cert-heading" class="get-cert-title">Ready to Generate Your <span class="gradient-highlight">DCAIS Certificate?</span></h2>
+            <h2 id="get-cert-heading" class="get-cert-title">Submit Your <span class="gradient-highlight">DCAIS Form</span></h2>
             <p class="get-cert-sub" id="get-cert-sub">
-              Clicking submit will send your responses and both activity links to the <strong>Official DCAIS Form</strong> and generate your personalised certificate right away.
+              Fill and submit the form to record your responses and both activity links in the <strong>Official DCAIS Form</strong>. <strong>You will get your certificate in January 2027.</strong>
             </p>
           </div>
 
           <div class="get-cert-action-wrap">
+            <button type="button" id="btn-submit-form" class="btn-get-cert">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 2L11 13"></path>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+              <span class="btn-label" id="btn-submit-form-label">Submit Form</span>
+              <svg class="btn-get-cert-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+
+            <!-- [PAUSED: Get Certificate Button — uncomment when resuming portal certificate generation]
             <button type="button" id="btn-get-certificate" class="btn-get-cert">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="8" r="6"></circle>
@@ -561,12 +576,59 @@
                 <polyline points="12 5 19 12 12 19"></polyline>
               </svg>
             </button>
+            -->
           </div>
         </div>
       </section>
     </section>
 
-    <!-- ===== VIEW 2: PERSONALISED DCAIS CERTIFICATE PREVIEW ===== -->
+    <!-- ===== VIEW 2 (ACTIVE): FORM SUBMISSION CONFIRMATION ===== -->
+    <section id="view-submitted" class="view" aria-labelledby="submitted-title" hidden>
+      <article class="card dc-card dc-card--accent-top submitted-card">
+        <div class="submitted-card-inner">
+          <div class="submitted-check-circle" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <span class="submission-confirmed-pill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span id="submitted-form-pill-text">Submitted to Official DCAIS Form</span>
+          </span>
+          <h1 id="submitted-title" class="portal-hero-title submitted-title" tabindex="-1">
+            Thank You, <span class="gradient-highlight" id="submitted-student-name">Student</span>!
+          </h1>
+          <p class="submitted-desc">
+            Your DCAIS activities and assessment form have been submitted successfully.
+          </p>
+          <div class="submitted-jan-banner">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span><strong>You will get your DCAIS certificate in January 2027.</strong> Certificates will be shared through your school representative.</span>
+          </div>
+          <div class="submitted-actions">
+            <button type="button" id="btn-submit-another" class="btn-get-cert btn-get-cert--sm">
+              <span>Submit Another Response</span>
+            </button>
+            <button type="button" id="btn-back-to-form" class="btn-outline-pill">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Back to Form</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- [PAUSED: VIEW 2 PERSONALISED DCAIS CERTIFICATE PREVIEW — uncomment when resuming portal certificate generation]
     <section id="view-preview" class="view" aria-labelledby="preview-title" hidden>
       <div class="view-topbar view-topbar--between">
         <button type="button" id="btn-edit" class="btn-outline-pill">
@@ -604,11 +666,11 @@
           <span class="series-tag series-tag--2" id="preview-form-lang-pill">English Form</span>
         </div>
 
-        <!-- Responsive Scaled 1109 x 684 Certificate Canvas -->
+        [Responsive Scaled 1109 x 684 Certificate Canvas]
         <div class="cert-stage" id="cert-stage">
           <div class="cert-scaler" id="cert-scaler">
             <div class="certificate" id="dcais-certificate" role="img" aria-label="Personalised DCAIS Certificate of Participation">
-              <!-- Vibrant Adobe Express Top & Bottom Gradient Borders + White Light Pencil Icon -->
+              [Vibrant Adobe Express Top & Bottom Gradient Borders + White Light Pencil Icon]
               <svg class="cert-bg-svg" viewBox="0 0 1109 684" width="1109" height="684" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <defs>
                   <linearGradient id="topBannerGrad" x1="0%" y1="50%" x2="100%" y2="50%">
@@ -636,49 +698,36 @@
                   </linearGradient>
                 </defs>
 
-                <!-- Clean White Certificate Body -->
                 <rect x="0" y="0" width="1109" height="684" fill="#ffffff" />
-
-                <!-- Top Colorful Gradient Border -->
                 <rect x="0" y="0" width="1109" height="196" fill="url(#topBannerGrad)" />
 
-                <!-- Delicate Light White Pencil Line-Art Icon (Top Right) -->
                 <g transform="translate(823, 0) scale(1.083)" stroke="rgba(255,255,255,0.74)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                  <!-- Left flowing ribbon with loop -->
                   <path d="M 66 -2 C 74 36, 78 82, 54 84 C 36 86, 30 62, 46 50 C 66 36, 100 58, 116 108" />
-                  <!-- Center sweeping stem -->
                   <path d="M 111 -2 C 132 30, 132 68, 132 108" />
-                  <!-- Right sweeping stem -->
                   <path d="M 214 -2 C 232 16, 224 38, 198 54 C 172 70, 158 88, 148 108" />
-                  <!-- Pencil Cone & Lead Tip -->
                   <path d="M 114 108 L 150 108 L 132 146 Z" />
                   <line x1="132" y1="108" x2="132" y2="146" />
                   <line x1="126" y1="134" x2="138" y2="134" />
-                  <!-- Three Centered Lines Under Pencil Tip -->
                   <line x1="82" y1="158" x2="182" y2="158" />
                   <line x1="98" y1="164" x2="166" y2="164" />
                   <line x1="113" y1="170" x2="151" y2="170" />
                 </g>
 
-                <!-- Bottom Colorful Gradient Border -->
                 <rect x="0" y="565" width="1109" height="119" fill="url(#bottomBannerGrad)" />
               </svg>
 
-              <!-- Dynamic HTML Text Overlay Layer (1109 x 684 exact coordinates) -->
+              [Dynamic HTML Text Overlay Layer (1109 x 684 exact coordinates)]
               <div class="cert-text-layer">
-                <!-- Top-Left Adobe Express for Education Brand Mark -->
                 <div class="cert-field cert-top-brand">
                   <span>Adobe Express</span>
                   <span>for Education</span>
                 </div>
 
-                <!-- Top-Center Activity Title -->
                 <div class="cert-field cert-top-title">
                   <span>Adobe Express for Education</span>
                   <span>Creative Activity</span>
                 </div>
 
-                <!-- Main Certificate Body -->
                 <div class="cert-field cert-heading-field">Certificate of Participation</div>
                 <div class="cert-field cert-presented-field">This is presented to</div>
                 <div class="cert-field cert-name-field" id="cert-name-field">Student Name</div>
@@ -691,7 +740,6 @@
                   </p>
                 </div>
 
-                <!-- Bottom-Right Award Date Line -->
                 <div class="cert-field cert-award-field">
                   <span class="cert-award-line">The certificate is awarded on: <span id="cert-datetime-field"></span></span>
                 </div>
@@ -700,7 +748,7 @@
           </div>
         </div>
 
-        <!-- Download Buttons -->
+        [Download Buttons]
         <div class="preview-actions">
           <button type="button" id="btn-download-pdf" class="btn btn-download-featured">
             <span class="download-icon-pill" aria-hidden="true">
@@ -727,6 +775,7 @@
         <p id="cert-download-status" class="status" role="status" aria-live="polite"></p>
       </article>
     </section>
+    -->
 
     <!-- ===== Sample Image Lightbox Modal ===== -->
     <div id="image-lightbox" class="modal-backdrop" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">

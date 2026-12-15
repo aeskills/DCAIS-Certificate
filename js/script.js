@@ -1,9 +1,17 @@
 /**
  * DCAIS Certificate Portal — Activities & Assessment (Grades 6–9)
- * Supports bilingual form submission (English / Hindi Google Forms)
- * while keeping portal instructions in English, plus instant personalised
- * DCAIS certificate generation (PDF & PNG export).
+ * Supports bilingual form submission (English / Hindi) logged to dedicated
+ * Google Sheet tabs ("DCAIS Certificate - English" & "DCAIS Certificate - Hindi")
+ * via Google Apps Script, alongside official Google Form submission.
  */
+
+// ============================================================================
+// GOOGLE APPS SCRIPT WEB APP ENDPOINT (Google Sheet Backend)
+// Deploy google-apps-script/Code.gs as a Web App and paste the /exec URL here.
+//   - English submissions -> "DCAIS Certificate - English" tab
+//   - Hindi submissions   -> "DCAIS Certificate - Hindi" tab
+// ============================================================================
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzg2TZPg4vixrJsahQKc6gjwLUykUismh3hFP9xLrhbeFhYV5oeWnuW0M9blhAefyYk/exec";
 
 // ============================================================================
 // OFFICIAL GOOGLE FORM CONFIGURATIONS (ENGLISH & HINDI)
@@ -34,7 +42,7 @@ const FORM_CONFIGS = {
       sectionOptional: "(Optional)",
       sectionPlaceholder: "e.g. A, B, C, or leave blank",
       notePrefix: "Note:",
-      noteText: "All certificates of students will be sent to school representative by Jan 2027. Students can attempt these activities till Dec 31 2026.",
+      noteText: "All certificates of students will be sent to school representative by Jan 2027. Students can attempt these activities till 15th January 2027.",
       link1: "Paste Your Activity 1 (Comic Strip) Adobe Express Link",
       link2: "Paste Your Activity 2 (One Year, One Word) Adobe Express Link",
       assessmentTitle: "Assessment Questions",
@@ -50,6 +58,7 @@ const FORM_CONFIGS = {
       activity1: "entry.162063469",
       activity2: "entry.425848857"
     },
+    // Preserves the exact checkbox option string expected by the live English Google Form
     noteValue: "All certificates of students will be sent to school representative by Jan 2027. Students can attempt these activities till Dec 31 2026.",
     grades: [
       { key: "g6", label: "6th", certClass: "Class 6", value: "6th", isOther: false },
@@ -148,7 +157,7 @@ const FORM_CONFIGS = {
       sectionOptional: "(वैकल्पिक)",
       sectionPlaceholder: "उदा. A, B, C (या खाली छोड़ें)",
       notePrefix: "सूचना:",
-      noteText: "सभी छात्रों के प्रमाणपत्र जनवरी 2027 तक स्कूल प्रतिनिधि को भेज दिए जाएँगे। छात्र 31 दिसंबर 2026 तक ये गतिविधियाँ पूरी कर सकते हैं।",
+      noteText: "सभी छात्रों के प्रमाणपत्र जनवरी 2027 तक स्कूल प्रतिनिधि को भेज दिए जाएँगे। छात्र 15 जनवरी 2027 तक ये गतिविधियाँ पूरी कर सकते हैं।",
       link1: "कॉमिक स्ट्रिप का लिंक सबमिट करें (Submit Comic Strip Link)",
       link2: "गतिविधि 2 का लिंक सबमिट करें (One Year, One Word Link)",
       assessmentTitle: "प्रश्नोत्तरी (Assessment Questions)",
@@ -164,6 +173,7 @@ const FORM_CONFIGS = {
       activity1: "entry.392113230",
       activity2: "entry.772528528"
     },
+    // Preserves the exact checkbox option string expected by the live Hindi Google Form
     noteValue: "सभी छात्रों के प्रमाणपत्र जनवरी 2027 तक स्कूल प्रतिनिधि को भेज दिए जाएँगे। छात्र 31 दिसंबर 2026 तक ये गतिविधियाँ पूरी कर सकते हैं।",
     grades: [
       { key: "g6", label: "कक्षा 6", certClass: "Class 6", value: "कक्षा 6", isOther: false },
@@ -242,8 +252,10 @@ const FORM_CONFIGS = {
   }
 };
 
+/* === PAUSED: PORTAL CERTIFICATE GENERATION CONSTANTS (Uncomment to resume) ===
 const CERT_DESIGN_WIDTH = 1109;
 const CERT_DESIGN_HEIGHT = 684;
+=== END PAUSED === */
 const ALLOWED_ADOBE_PREFIXES = [
   "https://new.express.adobe.com/",
   "https://express.adobe.com/",
@@ -260,16 +272,25 @@ let selectedGradeKey = "";
 const verifiedLinks = { activity1: "", activity2: "" };
 const mcqAnswers = { en: {}, hi: {} };
 let lastSubmittedSignature = "";
-let currentCertData = null;
 let toastTimer = null;
+/* === PAUSED: CERTIFICATE STATE (Uncomment to resume) ===
+let currentCertData = null;
 let liveClockInterval = null;
+=== END PAUSED === */
 
 // ============================================================================
 // DOM REFERENCES
 // ============================================================================
 const viewPortal = document.getElementById("view-portal");
-const viewPreview = document.getElementById("view-preview");
+const viewSubmitted = document.getElementById("view-submitted");
 const navHomeBtn = document.getElementById("nav-home-btn");
+
+// Confirmation View Elements
+const submittedTitle = document.getElementById("submitted-title");
+const submittedStudentName = document.getElementById("submitted-student-name");
+const submittedFormPillText = document.getElementById("submitted-form-pill-text");
+const btnSubmitAnother = document.getElementById("btn-submit-another");
+const btnBackToForm = document.getElementById("btn-back-to-form");
 
 // Language toggle elements
 const btnLangEn = document.getElementById("btn-lang-en");
@@ -321,9 +342,11 @@ const mcqProgressPill = document.getElementById("mcq-progress-pill");
 const mcqQuestionsList = document.getElementById("mcq-questions-list");
 
 // Final CTA elements
-const btnGetCertificate = document.getElementById("btn-get-certificate");
+const btnSubmitForm = document.getElementById("btn-submit-form");
 
-// Preview & Certificate elements
+/* === PAUSED: CERTIFICATE PREVIEW & EXPORT DOM REFERENCES (Uncomment to resume) ===
+const viewPreview = document.getElementById("view-preview");
+const btnGetCertificate = document.getElementById("btn-get-certificate");
 const btnEdit = document.getElementById("btn-edit");
 const previewTitle = document.getElementById("preview-title");
 const submissionConfirmedText = document.getElementById("submission-confirmed-text");
@@ -338,6 +361,9 @@ const certDateTimeField = document.getElementById("cert-datetime-field");
 const btnDownloadPdf = document.getElementById("btn-download-pdf");
 const btnDownloadPng = document.getElementById("btn-download-png");
 const certDownloadStatus = document.getElementById("cert-download-status");
+const measureCanvas = document.createElement("canvas");
+const measureCtx = measureCanvas.getContext("2d");
+=== END PAUSED === */
 
 // Lightbox & Toast
 const imageLightbox = document.getElementById("image-lightbox");
@@ -345,10 +371,6 @@ const lightboxImg = document.getElementById("lightbox-img");
 const lightboxCaption = document.getElementById("lightbox-caption");
 const lightboxClose = document.getElementById("lightbox-close");
 const portalToast = document.getElementById("portal-toast");
-
-// Offscreen canvas for accurate name measurement
-const measureCanvas = document.createElement("canvas");
-const measureCtx = measureCanvas.getContext("2d");
 
 // ============================================================================
 // TOAST HELPER
@@ -687,15 +709,56 @@ function validateActivityLink(key, showToastFeedback = false) {
 }
 
 // ============================================================================
+// GOOGLE SHEET BACKEND LOGGING (APPS SCRIPT WEB APP)
+// Routes English -> "DCAIS Certificate - English" tab
+// Routes Hindi   -> "DCAIS Certificate - Hindi" tab
+// ============================================================================
+function sendSubmissionToGoogleSheet(payload) {
+  const endpoint = (GOOGLE_SCRIPT_URL || "").trim();
+  if (!endpoint) return false;
+
+  const sheetPayload = {
+    action: "submit",
+    lang: payload.lang,
+    name: payload.name,
+    grade: payload.gradeSheetValue,
+    section: payload.section || "N/A",
+    school: payload.school,
+    noteAcknowledged: true,
+    activity1Link: payload.activity1Link,
+    activity2Link: payload.activity2Link,
+    answers: {
+      q1: payload.answers.q1 || "",
+      q2: payload.answers.q2 || "",
+      q3: payload.answers.q3 || "",
+      q4: payload.answers.q4 || "",
+      q5: payload.answers.q5 || ""
+    }
+  };
+
+  try {
+    // text/plain + no-cors avoids CORS preflight issues with Google Apps Script
+    fetch(endpoint, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(sheetPayload),
+      keepalive: true
+    }).catch((err) => {
+      console.warn("Google Sheet sync warning:", err);
+    });
+  } catch (err) {
+    console.warn("Google Sheet sync error:", err);
+  }
+
+  return true;
+}
+
+// ============================================================================
 // GOOGLE FORM DIRECT SUBMISSION (ENGLISH OR HINDI)
 // ============================================================================
 function submitToGoogleForm(payload) {
   const cfg = FORM_CONFIGS[payload.lang];
-  const signature = JSON.stringify(payload);
-  if (signature === lastSubmittedSignature) {
-    return false;
-  }
-  lastSubmittedSignature = signature;
 
   const params = new URLSearchParams();
   // Required multi-section Google Form metadata (Page 0 + Page 1)
@@ -811,7 +874,7 @@ function handleSubmitAndGetCertificate() {
     return;
   }
 
-  // 5. Build submission payload & submit to the selected Google Form (EN or HI)
+  // 5. Build submission payload & submit to Google Sheet Backend + Official Google Form
   const gradeOpt = cfg.grades.find((g) => g.key === selectedGradeKey);
   let certClassLabel = gradeOpt.certClass || "";
   if (gradeOpt.isOther && gradeOtherInput.value.trim()) {
@@ -819,12 +882,17 @@ function handleSubmitAndGetCertificate() {
     certClassLabel = /^class\b/i.test(rawOther) ? rawOther : `Class ${rawOther}`;
   }
 
+  const gradeSheetValue = gradeOpt.isOther
+    ? gradeOtherInput.value.trim()
+    : gradeOpt.label;
+
   const payload = {
     lang: currentLang,
     name: inputName.value,
     school: inputSchool.value,
     section: inputSection.value,
     gradeKey: selectedGradeKey,
+    gradeSheetValue,
     certClassLabel,
     gradeFormValue: gradeOpt.value,
     gradeIsOther: gradeOpt.isOther,
@@ -834,19 +902,82 @@ function handleSubmitAndGetCertificate() {
     answers: { ...langAnswers }
   };
 
-  submitToGoogleForm(payload);
+  // Prevent duplicate submissions if user clicks Submit again without changing any details
+  const submissionSignature = JSON.stringify(payload);
+  if (submissionSignature !== lastSubmittedSignature) {
+    lastSubmittedSignature = submissionSignature;
+    sendSubmissionToGoogleSheet(payload);
+    submitToGoogleForm(payload);
+  }
 
-  // 6. Render personalised DCAIS Certificate & open Preview view
+  // 6. Show Submission Confirmation screen (Certificates delivered in January 2027)
+  submittedStudentName.textContent = payload.name;
+  submittedFormPillText.textContent = cfg.confirmedText;
+  switchView("submitted");
+  showToast(`✓ Submitted to ${cfg.shortName}! You will get your certificate in January 2027.`);
+
+  /* === PAUSED: INSTANT CERTIFICATE PREVIEW (Uncomment to resume) ===
   currentCertData = payload;
   renderCertificatePreview(payload);
   startLiveClock();
   switchView("preview");
   showToast(`✓ Submitted to ${cfg.shortName}! Your DCAIS certificate is ready.`);
+  === END PAUSED === */
 }
 
-// ============================================================================
-// CERTIFICATE RENDERING, TEXT FITTING & RESPONSIVE SCALING
-// ============================================================================
+function resetPortalForm() {
+  inputName.value = "";
+  inputSchool.value = "";
+  inputSection.value = "";
+  gradeOtherInput.value = "";
+  inputNoteAck.checked = false;
+  selectedGradeKey = "";
+  inputLink1.value = "";
+  inputLink2.value = "";
+  verifiedLinks.activity1 = "";
+  verifiedLinks.activity2 = "";
+  mcqAnswers.en = {};
+  mcqAnswers.hi = {};
+  lastSubmittedSignature = "";
+
+  [boxActivity1, boxActivity2].forEach((b) => b.classList.remove("is-valid", "is-invalid"));
+  [statusActivity1, statusActivity2].forEach((s) => { s.hidden = true; });
+  [errorActivity1, errorActivity2].forEach((e) => { e.textContent = ""; });
+  ["studentName", "school", "grade", "section", "note"].forEach(clearFieldError);
+
+  renderGradeChips();
+  renderMcqQuestions();
+}
+
+function switchView(target) {
+  const views = { portal: viewPortal, submitted: viewSubmitted };
+  Object.entries(views).forEach(([key, el]) => {
+    if (!el) return;
+    if (key !== target) {
+      el.classList.remove("is-active");
+      el.hidden = true;
+    }
+  });
+
+  const targetEl = views[target];
+  if (targetEl) {
+    targetEl.hidden = false;
+    requestAnimationFrame(() => {
+      targetEl.classList.add("is-active");
+      if (target === "submitted" && submittedTitle) {
+        submittedTitle.focus();
+      }
+    });
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ============================================================================
+   PAUSED: CERTIFICATE RENDERING, TEXT FITTING, SCALING & PDF/PNG EXPORT
+   Uncomment this entire block (along with #view-preview in index.html)
+   whenever portal certificate generation is resumed.
+   ============================================================================
 function formatCurrentDate(date = new Date()) {
   const months = [
     "January", "February", "March", "April", "May", "June",
@@ -991,34 +1122,6 @@ function stopLiveClock() {
   }
 }
 
-function switchView(target) {
-  const views = { portal: viewPortal, preview: viewPreview };
-  Object.entries(views).forEach(([key, el]) => {
-    if (!el) return;
-    if (key !== target) {
-      el.classList.remove("is-active");
-      el.hidden = true;
-    }
-  });
-
-  const targetEl = views[target];
-  if (targetEl) {
-    targetEl.hidden = false;
-    requestAnimationFrame(() => {
-      targetEl.classList.add("is-active");
-      if (target === "preview") {
-        updateCertificateScale();
-        if (previewTitle) previewTitle.focus();
-      }
-    });
-  }
-
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-// ============================================================================
-// PDF & PNG CERTIFICATE EXPORT
-// ============================================================================
 function sanitizeFileName(name) {
   const clean = String(name || "")
     .replace(/[^a-zA-Z0-9_\u0900-\u097F-]/g, "_")
@@ -1117,6 +1220,7 @@ async function downloadCertificate(format, triggerBtn) {
     }, 4500);
   }
 }
+=== END PAUSED CERTIFICATE GENERATION === */
 
 // ============================================================================
 // SAMPLE IMAGE LIGHTBOX
@@ -1157,13 +1261,15 @@ function init() {
     setLanguage(currentLang === "en" ? "hi" : "en", true);
   });
 
-  // Navbar home & back to edit
+  // Navbar home & confirmation view actions
   navHomeBtn.addEventListener("click", () => {
-    stopLiveClock();
     switchView("portal");
   });
-  btnEdit.addEventListener("click", () => {
-    stopLiveClock();
+  btnBackToForm.addEventListener("click", () => {
+    switchView("portal");
+  });
+  btnSubmitAnother.addEventListener("click", () => {
+    resetPortalForm();
     switchView("portal");
   });
 
@@ -1208,12 +1314,19 @@ function init() {
     boxActivity2.classList.toggle("is-valid", ok);
   });
 
-  // Final Submit & Get Certificate CTA
-  btnGetCertificate.addEventListener("click", handleSubmitAndGetCertificate);
+  // Final Submit Form CTA
+  btnSubmitForm.addEventListener("click", handleSubmitAndGetCertificate);
 
-  // Download PDF & PNG
+  /* === PAUSED: CERTIFICATE LISTENERS (Uncomment to resume) ===
+  btnGetCertificate.addEventListener("click", handleSubmitAndGetCertificate);
+  btnEdit.addEventListener("click", () => {
+    stopLiveClock();
+    switchView("portal");
+  });
   btnDownloadPdf.addEventListener("click", () => downloadCertificate("pdf", btnDownloadPdf));
   btnDownloadPng.addEventListener("click", () => downloadCertificate("png", btnDownloadPng));
+  window.addEventListener("resize", updateCertificateScale);
+  === END PAUSED === */
 
   // Sample Image Lightbox triggers
   document.querySelectorAll("[data-zoom-src]").forEach((btn) => {
@@ -1231,9 +1344,6 @@ function init() {
       closeLightbox();
     }
   });
-
-  // Responsive certificate scaling
-  window.addEventListener("resize", updateCertificateScale);
 }
 
 if (document.readyState === "loading") {
