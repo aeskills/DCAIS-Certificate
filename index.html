@@ -35,18 +35,57 @@
       </span>
     </button>
 
-    <!-- Top English / Hindi Form Submission Toggle -->
-    <div class="lang-switcher-wrap" aria-label="Choose submission form language">
-      <span class="lang-switcher-label hide-xs">Form Language:</span>
-      <div class="lang-toggle" role="group" aria-label="Submission Form Language Toggle">
-        <button type="button" id="btn-lang-en" class="lang-btn is-active" data-lang="en" aria-pressed="true">
-          <span class="lang-code" aria-hidden="true">EN</span>
-          <span>English</span>
-        </button>
-        <button type="button" id="btn-lang-hi" class="lang-btn" data-lang="hi" aria-pressed="false">
-          <span class="lang-code" aria-hidden="true">हि</span>
-          <span>हिंदी (Hindi)</span>
-        </button>
+    <!-- Right Navbar Controls: YouTube Channel Button + Language Toggle -->
+    <div class="navbar-actions">
+      <!-- YouTube Channel Button with 4-Second Alert Tooltip -->
+      <div class="yt-nav-wrap">
+        <a
+          id="nav-youtube-btn"
+          class="yt-nav-btn"
+          href="https://www.youtube.com/@createjoyhappiness"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="YouTube Tutorials — Create Joy (@createjoyhappiness)"
+          aria-describedby="yt-nav-tooltip"
+        >
+          <span class="yt-nav-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+            </svg>
+          </span>
+          <span class="yt-nav-label">YouTube Tutorials</span>
+        </a>
+
+        <!-- 4-Second Auto-Dismiss Alert Tooltip -->
+        <div id="yt-nav-tooltip" class="yt-nav-tooltip" role="status" aria-live="polite" hidden>
+          <span class="yt-tooltip-arrow" aria-hidden="true"></span>
+          <div class="yt-tooltip-content">
+            <span class="yt-tooltip-dot" aria-hidden="true"></span>
+            <p class="yt-tooltip-text">
+              Subscribe on YouTube to explore Adobe Express independently.
+            </p>
+            <button type="button" id="yt-tooltip-close" class="yt-tooltip-close" aria-label="Dismiss YouTube notice">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top English / Hindi Form Submission Toggle -->
+      <div class="lang-switcher-wrap" aria-label="Choose submission form language">
+        <div class="lang-toggle" role="group" aria-label="Submission Form Language Toggle">
+          <button type="button" id="btn-lang-en" class="lang-btn is-active" data-lang="en" aria-pressed="true">
+            <span class="lang-code" aria-hidden="true">EN</span>
+            <span>English</span>
+          </button>
+          <button type="button" id="btn-lang-hi" class="lang-btn" data-lang="hi" aria-pressed="false">
+            <span class="lang-code" aria-hidden="true">हि</span>
+            <span>हिंदी (Hindi)</span>
+          </button>
+        </div>
       </div>
     </div>
   </header>

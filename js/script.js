@@ -365,12 +365,15 @@ const measureCanvas = document.createElement("canvas");
 const measureCtx = measureCanvas.getContext("2d");
 === END PAUSED === */
 
-// Lightbox & Toast
+// Lightbox, YouTube Tooltip & Toast
 const imageLightbox = document.getElementById("image-lightbox");
 const lightboxImg = document.getElementById("lightbox-img");
 const lightboxCaption = document.getElementById("lightbox-caption");
 const lightboxClose = document.getElementById("lightbox-close");
+const ytNavTooltip = document.getElementById("yt-nav-tooltip");
+const ytTooltipClose = document.getElementById("yt-tooltip-close");
 const portalToast = document.getElementById("portal-toast");
+let ytTooltipTimer = null;
 
 // ============================================================================
 // TOAST HELPER
@@ -1223,6 +1226,35 @@ async function downloadCertificate(format, triggerBtn) {
 === END PAUSED CERTIFICATE GENERATION === */
 
 // ============================================================================
+// YOUTUBE NAVBAR 4-SECOND ALERT TOOLTIP
+// ============================================================================
+function hideYoutubeTooltip() {
+  if (!ytNavTooltip) return;
+  if (ytTooltipTimer) {
+    clearTimeout(ytTooltipTimer);
+    ytTooltipTimer = null;
+  }
+  ytNavTooltip.classList.remove("is-visible");
+  setTimeout(() => {
+    if (!ytNavTooltip.classList.contains("is-visible")) {
+      ytNavTooltip.hidden = true;
+    }
+  }, 280);
+}
+
+function showYoutubeTooltip(durationMs = 4000) {
+  if (!ytNavTooltip) return;
+  if (ytTooltipTimer) clearTimeout(ytTooltipTimer);
+  ytNavTooltip.hidden = false;
+  requestAnimationFrame(() => {
+    ytNavTooltip.classList.add("is-visible");
+  });
+  ytTooltipTimer = setTimeout(() => {
+    hideYoutubeTooltip();
+  }, durationMs);
+}
+
+// ============================================================================
 // SAMPLE IMAGE LIGHTBOX
 // ============================================================================
 function openLightbox(src, caption) {
@@ -1344,6 +1376,14 @@ function init() {
       closeLightbox();
     }
   });
+
+  // Show YouTube channel alert tooltip for 4 seconds on load
+  if (ytTooltipClose) {
+    ytTooltipClose.addEventListener("click", hideYoutubeTooltip);
+  }
+  setTimeout(() => {
+    showYoutubeTooltip(4000);
+  }, 350);
 }
 
 if (document.readyState === "loading") {

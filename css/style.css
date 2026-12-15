@@ -246,6 +246,155 @@ a {
   color: var(--lavender-text);
 }
 
+/* Right Navbar Controls Group */
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+/* YouTube Tutorials Pill Button + 4-Second Alert Tooltip */
+.yt-nav-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.yt-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(180deg, #fff5f6 0%, #ffe8ec 100%);
+  color: #be123c;
+  font-family: var(--font);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  border: 1.5px solid #ff1f2d;
+  box-shadow: 0 0 0 4px rgba(255, 31, 45, 0.16);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+}
+
+.yt-nav-btn:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(180deg, #ffeff1 0%, #ffdde3 100%);
+  box-shadow: 0 0 0 5px rgba(255, 31, 45, 0.24), 0 6px 16px rgba(230, 0, 35, 0.16);
+}
+
+.yt-nav-btn:focus-visible {
+  outline: 2.5px solid var(--accent-purple);
+  outline-offset: 3px;
+}
+
+.yt-nav-icon {
+  color: #ff0000;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.yt-nav-tooltip {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-6px);
+  width: 304px;
+  background: linear-gradient(135deg, #171433 0%, #24074c 100%);
+  color: var(--white);
+  border-radius: 16px;
+  border: 1.5px solid #a8155a;
+  box-shadow:
+    0 0 0 3px rgba(225, 29, 72, 0.16),
+    0 14px 32px rgba(15, 10, 42, 0.34);
+  padding: 13px 14px;
+  z-index: 1200;
+  opacity: 0;
+  overflow: visible;
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.yt-nav-tooltip.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+}
+
+.yt-tooltip-arrow {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  background: #1d0e3f;
+  border-left: 1.5px solid #a8155a;
+  border-top: 1.5px solid #a8155a;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.yt-tooltip-content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.yt-tooltip-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff0838;
+  box-shadow: 0 0 0 4px rgba(255, 8, 56, 0.28);
+  flex-shrink: 0;
+  animation: ytDotPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes ytDotPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(255, 8, 56, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(255, 8, 56, 0.12);
+  }
+}
+
+.yt-tooltip-text {
+  font-size: 0.81rem;
+  line-height: 1.38;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+  flex: 1;
+  text-align: left;
+}
+
+.yt-tooltip-close {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  border: none;
+  color: rgba(255, 255, 255, 0.9);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.yt-tooltip-close:hover {
+  background: rgba(255, 255, 255, 0.26);
+  color: var(--white);
+}
+
 /* Top Language Switcher Pill */
 .lang-switcher-wrap {
   display: flex;
@@ -2403,6 +2552,30 @@ a {
     padding: 8px var(--space-4);
     flex-wrap: wrap;
     justify-content: space-between;
+  }
+
+  .navbar-actions {
+    gap: 8px;
+  }
+
+  .yt-nav-btn {
+    padding: 6px 11px;
+    font-size: 0.74rem;
+  }
+
+  .yt-nav-tooltip {
+    left: 0;
+    transform: translateX(0) translateY(-6px);
+    width: min(260px, calc(100vw - 28px));
+  }
+
+  .yt-nav-tooltip.is-visible {
+    transform: translateX(0) translateY(0);
+  }
+
+  .yt-tooltip-arrow {
+    left: 28px;
+    transform: rotate(45deg);
   }
 
   .hide-xs {
