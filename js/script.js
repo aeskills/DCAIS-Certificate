@@ -376,6 +376,17 @@ const portalToast = document.getElementById("portal-toast");
 let ytTooltipTimer = null;
 
 // ============================================================================
+// GOOGLE ANALYTICS 4 (GA4) SAFE EVENT HELPER (No PII sent)
+// ============================================================================
+function trackEvent(eventName, params = {}) {
+  if (typeof window.gtag === "function") {
+    try {
+      window.gtag("event", eventName, params);
+    } catch {}
+  }
+}
+
+// ============================================================================
 // TOAST HELPER
 // ============================================================================
 function showToast(message, durationMs = 3400) {
@@ -442,6 +453,7 @@ function setLanguage(lang, announce = true) {
   renderMcqQuestions();
 
   if (announce) {
+    trackEvent("language_switch", { form_language: lang });
     showToast(
       lang === "en"
         ? "Switched to English submission form."
@@ -706,6 +718,10 @@ function validateActivityLink(key, showToastFeedback = false) {
   statusEl.hidden = false;
 
   if (showToastFeedback) {
+    trackEvent("activity_link_verified", {
+      activity_id: key,
+      form_language: currentLang
+    });
     showToast(`✓ ${labelName} link verified and saved!`);
   }
   return true;
@@ -911,6 +927,11 @@ function handleSubmitAndGetCertificate() {
     lastSubmittedSignature = submissionSignature;
     sendSubmissionToGoogleSheet(payload);
     submitToGoogleForm(payload);
+    trackEvent("dcais_form_submit", {
+      form_language: payload.lang,
+      grade: payload.certClassLabel || payload.gradeKey || "unspecified",
+      has_section: Boolean(payload.section)
+    });
   }
 
   // 6. Show Submission Confirmation screen (Certificates delivered in January 2027)
@@ -1376,6 +1397,25 @@ function init() {
       closeLightbox();
     }
   });
+
+  // Track clicks on Adobe Express activity template links & YouTube navbar button
+  document.querySelectorAll("[data-activity-id] a[href*='express.adobe.com']").forEach((linkEl) => {
+    linkEl.addEventListener("click", () => {
+      const card = linkEl.closest("[data-activity-id]");
+      const activityId = card ? card.dataset.activityId : "unknown";
+      trackEvent("activity_template_click", {
+        activity_id: activityId,
+        form_language: currentLang
+      });
+    });
+  });
+
+  const navYoutubeBtn = document.getElementById("nav-youtube-btn");
+  if (navYoutubeBtn) {
+    navYoutubeBtn.addEventListener("click", () => {
+      trackEvent("youtube_channel_click", { channel: "@createjoyhappiness" });
+    });
+  }
 
   // Show YouTube channel alert tooltip for 4 seconds on load
   if (ytTooltipClose) {
